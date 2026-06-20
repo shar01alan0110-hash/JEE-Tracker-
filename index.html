@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JEE Advanced — Syllabus Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F5F7FA;
+    --paper-line:#DBE1EC;
+    --ink:#1A2238;
+    --muted:#5B6478;
+    --faint:#8B93A7;
+    --card:#FFFFFF;
+    --phy:#2D5FE0;
+    --phy-soft:#E8EDFC;
+    --chm:#0E9C7F;
+    --chm-soft:#E3F6F0;
+    --mat:#8B3FD6;
+    --mat-soft:#F2E8FB;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      linear-gradient(var(--paper-line) 1px, transparent 1px) 0 0/100% 28px,
+      var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:48px;
+  }
+  .wrap{max-width:720px;margin:0 auto;padding:0 14px;}
+
+  /* ---- Header ---- */
+  header.top{
+    position:sticky; top:0; z-index:30;
+    background:rgba(245,247,250,0.92);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--paper-line);
+    padding:14px 14px 10px;
+  }
+  header.top .row{
+    display:flex; align-items:flex-start; justify-content:space-between; gap:10px;
+    max-width:720px; margin:0 auto;
+  }
+  h1{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:1.32rem; font-weight:700; letter-spacing:-0.01em;
+    margin:0 0 2px;
+  }
+  .subtitle{font-size:0.84rem; color:var(--muted); margin:0; line-height:1.4; max-width:46ch;}
+  button.reset{
+    border:1px solid var(--paper-line); background:var(--card); color:var(--muted);
+    font-family:'Inter',sans-serif; font-size:0.72rem; font-weight:600;
+    padding:7px 10px; border-radius:8px; cursor:pointer; white-space:nowrap;
+    flex-shrink:0;
+  }
+  button.reset:hover{border-color:#C7CEDB; color:var(--ink);}
+
+  /* ---- Dashboard (signature element) ---- */
+  .dash{
+    margin-top:12px;
+    background:var(--card); border:1px solid var(--paper-line); border-radius:var(--radius);
+    padding:12px 14px;
+  }
+  .dash-top{display:flex; align-items:baseline; gap:10px; margin-bottom:8px;}
+  .dash-num{
+    font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:1.6rem; color:var(--ink);
+    line-height:1;
+  }
+  .dash-label{font-size:0.72rem; color:var(--faint); text-transform:uppercase; letter-spacing:0.06em;}
+  .gauge{
+    display:flex; height:9px; border-radius:5px; overflow:hidden; background:#EDF0F5;
+    border:1px solid var(--paper-line);
+  }
+  .gauge span{height:100%; transition:width 0.3s ease;}
+  .gauge .g-phy{background:var(--phy);}
+  .gauge .g-chm{background:var(--chm);}
+  .gauge .g-mat{background:var(--mat);}
+  .dash-legend{display:flex; gap:14px; margin-top:9px; flex-wrap:wrap;}
+  .dash-legend .item{display:flex; align-items:center; gap:5px; font-size:0.72rem; color:var(--muted);}
+  .dash-legend .dot{width:7px; height:7px; border-radius:50%; flex-shrink:0;}
+  .dash-legend .dot.phy{background:var(--phy);} .dash-legend .dot.chm{background:var(--chm);} .dash-legend .dot.mat{background:var(--mat);}
+  .dash-legend b{color:var(--ink); font-family:'IBM Plex Mono',monospace; font-weight:600;}
+
+  /* ---- Tabs ---- */
+  .tabs{display:flex; gap:6px; margin-top:12px;}
+  .tab{
+    flex:1; text-align:center; padding:9px 6px; border-radius:8px; cursor:pointer;
+    font-size:0.85rem; font-weight:600; border:1px solid var(--paper-line); background:var(--card); color:var(--muted);
+    font-family:'Space Grotesk',sans-serif;
+  }
+  .tab .pct{display:block; font-family:'IBM Plex Mono',monospace; font-size:0.7rem; font-weight:500; margin-top:1px; opacity:0.75;}
+  .tab.active[data-s="physics"]{background:var(--phy-soft); border-color:var(--phy); color:var(--phy);}
+  .tab.active[data-s="chemistry"]{background:var(--chm-soft); border-color:var(--chm); color:var(--chm);}
+  .tab.active[data-s="math"]{background:var(--mat-soft); border-color:var(--mat); color:var(--mat);}
+
+  /* ---- Legend strip + search ---- */
+  .controls{margin-top:12px;}
+  .col-legend{
+    font-size:0.7rem; color:var(--muted); line-height:1.6; background:var(--card);
+    border:1px solid var(--paper-line); border-radius:8px; padding:7px 10px; margin-bottom:8px;
+  }
+  .col-legend b{color:var(--ink); font-family:'IBM Plex Mono',monospace;}
+  input.search{
+    width:100%; padding:8px 11px; border-radius:8px; border:1px solid var(--paper-line);
+    background:var(--card); font-family:'Inter',sans-serif; font-size:0.86rem; color:var(--ink);
+  }
+  input.search:focus{outline:2px solid var(--ink); outline-offset:1px;}
+
+  /* ---- Category + chapter rows ---- */
+  .panel{display:none; margin-top:14px;}
+  .panel.active{display:block;}
+  .cat{margin-bottom:16px;}
+  .cat-head{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:6px 2px; border-bottom:1.5px solid var(--paper-line); margin-bottom:2px;
+  }
+  .cat-name{font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:0.86rem;}
+  .cat-cols{display:flex; gap:5px;}
+  .cat-cols button{
+    width:30px; height:22px; font-size:0.62rem; font-weight:700; border-radius:5px; border:1px solid var(--paper-line);
+    background:#fff; color:var(--faint); cursor:pointer; font-family:'IBM Plex Mono',monospace;
+  }
+  .row{
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    padding:9px 2px; border-bottom:1px solid #ECEFF4;
+  }
+  .row:last-child{border-bottom:none;}
+  .chname{font-size:0.85rem; line-height:1.3; flex:1; min-width:0;}
+  .chname.done{color:var(--faint); text-decoration:line-through; text-decoration-color:#C7CEDB;}
+  .chks{display:flex; gap:5px; flex-shrink:0;}
+  .chk{
+    width:30px; height:30px; border-radius:6px; border:1.5px solid #D2D8E3; background:#fff;
+    cursor:pointer; display:flex; align-items:center; justify-content:center; color:transparent;
+    font-size:0.8rem; font-weight:700; padding:0;
+  }
+  .chk.on{color:#fff;}
+  .chk[data-col="0"].on{background:var(--phy-on,var(--ink)); border-color:transparent;}
+  /* subject-tinted "on" colors per panel */
+  #panel-physics .chk.on{background:var(--phy); border-color:var(--phy);}
+  #panel-chemistry .chk.on{background:var(--chm); border-color:var(--chm);}
+  #panel-math .chk.on{background:var(--mat); border-color:var(--mat);}
+
+  .empty{padding:24px 4px; text-align:center; color:var(--faint); font-size:0.85rem;}
+  .loading{padding:40px 4px; text-align:center; color:var(--muted); font-size:0.88rem;}
+  footer{max-width:720px; margin:22px auto 0; padding:0 14px; font-size:0.72rem; color:var(--faint); text-align:center;}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="row">
+    <div>
+      <h1>JEE Advanced — Syllabus Tracker</h1>
+      <p class="subtitle">Every chapter, Physics / Chemistry / Mathematics. Check off Theory, NCERT practice, JEE Main practice and JEE Advanced practice as you go.</p>
+    </div>
+    <button class="reset" id="resetBtn">Reset progress</button>
+  </div>
+
+  <div class="dash">
+    <div class="dash-top">
+      <div class="dash-num" id="overallPct">—</div>
+      <div class="dash-label">overall readiness</div>
+    </div>
+    <div class="gauge" id="gauge">
+      <span class="g-phy" id="gPhy" style="width:0%"></span>
+      <span class="g-chm" id="gChm" style="width:0%"></span>
+      <span class="g-mat" id="gMat" style="width:0%"></span>
+    </div>
+    <div class="dash-legend">
+      <div class="item"><span class="dot phy"></span>Physics <b id="lblPhy">0/0</b></div>
+      <div class="item"><span class="dot chm"></span>Chemistry <b id="lblChm">0/0</b></div>
+      <div class="item"><span class="dot mat"></span>Math <b id="lblMat">0/0</b></div>
+    </div>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <div class="tab active" data-s="physics">Physics<span class="pct" id="tabPctPhy">0%</span></div>
+    <div class="tab" data-s="chemistry">Chemistry<span class="pct" id="tabPctChm">0%</span></div>
+    <div class="tab" data-s="math">Math<span class="pct" id="tabPctMat">0%</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="controls">
+    <div class="col-legend"><b>T</b> Theory &amp; Notes &nbsp;·&nbsp; <b>N</b> NCERT &amp; Question Practice &nbsp;·&nbsp; <b>JM</b> JEE Main Practice &nbsp;·&nbsp; <b>JA</b> JEE Advanced Practice</div>
+    <input type="text" class="search" id="search" placeholder="Search chapters…">
+  </div>
+
+  <div id="loading" class="loading">Loading your progress…</div>
+
+  <div class="panel active" id="panel-physics"></div>
+  <div class="panel" id="panel-chemistry"></div>
+  <div class="panel" id="panel-math"></div>
+</div>
+
+<footer>Progress is saved automatically on this device.</footer>
+
+<script>
+// ---------------- Syllabus data ----------------
+const SYLLABUS = {
+  physics: {
+    color: 'phy',
+    categories: [
+      { name: 'General Physics', chapters: [
+        ['phy-01','Units, Dimensions & Measurement'],
+      ]},
+      { name: 'Mechanics', chapters: [
+        ['phy-02','Kinematics'],
+        ['phy-03','Laws of Motion & Friction'],
+        ['phy-04','Work, Energy & Power'],
+        ['phy-05','Centre of Mass, Momentum & Collisions'],
+        ['phy-06','Rotational Motion & Rigid Body Dynamics'],
+        ['phy-07','Simple Harmonic Motion'],
+        ['phy-08','Gravitation'],
+        ['phy-09','Fluid Mechanics'],
+        ['phy-10','Waves & Sound'],
+      ]},
+      { name: 'Thermal Physics', chapters: [
+        ['phy-11','Thermal Expansion, Calorimetry & Heat Transfer'],
+        ['phy-12','Thermodynamics'],
+        ['phy-13','Kinetic Theory & Radiation Laws'],
+      ]},
+      { name: 'Electricity & Magnetism', chapters: [
+        ['phy-14','Electrostatics'],
+        ['phy-15','Current Electricity'],
+        ['phy-16','Capacitance'],
+        ['phy-17','Magnetic Effects of Current'],
+        ['phy-18','Magnetism'],
+        ['phy-19','Electromagnetic Induction & AC'],
+      ]},
+      { name: 'EM Waves', chapters: [
+        ['phy-20','Electromagnetic Waves'],
+      ]},
+      { name: 'Optics', chapters: [
+        ['phy-21','Ray Optics'],
+        ['phy-22','Wave Optics'],
+      ]},
+      { name: 'Modern Physics', chapters: [
+        ['phy-23','Photoelectric Effect & Dual Nature of Matter'],
+        ['phy-24','Atomic Physics & X-rays'],
+        ['phy-25','Nuclear Physics'],
+      ]},
+    ]
+  },
+  chemistry: {
+    color: 'chm',
+    categories: [
+      { name: 'Physical Chemistry', chapters: [
+        ['chm-01','Mole Concept & Stoichiometry'],
+        ['chm-02','States of Matter (Gaseous & Liquid)'],
+        ['chm-03','Atomic Structure'],
+        ['chm-04','Chemical Bonding & Molecular Structure'],
+        ['chm-05','Chemical Thermodynamics'],
+        ['chm-06','Chemical & Ionic Equilibrium'],
+        ['chm-07','Electrochemistry'],
+        ['chm-08','Chemical Kinetics'],
+        ['chm-09','Solid State'],
+        ['chm-10','Solutions'],
+        ['chm-11','Surface Chemistry'],
+      ]},
+      { name: 'Inorganic Chemistry', chapters: [
+        ['chm-12','Periodic Table & Periodicity'],
+        ['chm-13','Hydrogen & its Compounds'],
+        ['chm-14','s-Block Elements'],
+        ['chm-15','p-Block Elements'],
+        ['chm-16','d & f-Block Elements'],
+        ['chm-17','Coordination Compounds'],
+        ['chm-18','Metallurgy (Isolation of Metals)'],
+        ['chm-19','Qualitative Analysis'],
+        ['chm-20','Environmental Chemistry'],
+      ]},
+      { name: 'Organic Chemistry', chapters: [
+        ['chm-21','GOC & Isomerism'],
+        ['chm-22','Alkanes'],
+        ['chm-23','Alkenes & Alkynes'],
+        ['chm-24','Benzene & Aromatic Compounds'],
+        ['chm-25','Haloalkanes & Haloarenes'],
+        ['chm-26','Alcohols, Phenols & Ethers'],
+        ['chm-27','Aldehydes & Ketones'],
+        ['chm-28','Carboxylic Acids'],
+        ['chm-29','Amines'],
+        ['chm-30','Biomolecules'],
+        ['chm-31','Polymers'],
+        ['chm-32','Chemistry in Everyday Life'],
+        ['chm-33','Practical Organic Chemistry'],
+      ]},
+    ]
+  },
+  math: {
+    color: 'mat',
+    categories: [
+      { name: 'Algebra', chapters: [
+        ['mat-01','Sets, Relations & Functions'],
+        ['mat-02','Complex Numbers'],
+        ['mat-03','Quadratic Equations'],
+        ['mat-04','Sequences & Series'],
+        ['mat-05','Logarithms'],
+        ['mat-06','Permutations & Combinations'],
+        ['mat-07','Binomial Theorem'],
+        ['mat-08','Matrices & Determinants'],
+        ['mat-09','Probability'],
+        ['mat-10','Statistics'],
+      ]},
+      { name: 'Trigonometry', chapters: [
+        ['mat-11','Trigonometric Functions & Equations'],
+        ['mat-12','Inverse Trigonometric Functions'],
+      ]},
+      { name: 'Analytical Geometry', chapters: [
+        ['mat-13','Straight Lines'],
+        ['mat-14','Circles'],
+        ['mat-15','Conic Sections (Parabola, Ellipse, Hyperbola)'],
+        ['mat-16','Three-Dimensional Geometry'],
+      ]},
+      { name: 'Calculus', chapters: [
+        ['mat-17','Limits, Continuity & Differentiability'],
+        ['mat-18','Differentiation & Applications of Derivatives'],
+        ['mat-19','Indefinite & Definite Integration'],
+        ['mat-20','Differential Equations'],
+      ]},
+      { name: 'Vectors', chapters: [
+        ['mat-21','Vectors'],
+      ]},
+    ]
+  }
+};
+const COL_LABELS = ['T','N','JM','JA'];
+const STORAGE_KEY = 'jee-tracker-progress';
+
+let state = {}; // { 'phy-01': [bool,bool,bool,bool], ... }
+
+// ---------------- Storage (browser localStorage — works on GitHub Pages / any static host) ----------------
+async function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      state = JSON.parse(raw);
+    }
+  }catch(e){
+    state = {}; // nothing saved yet — fresh start
+  }
+}
+async function saveState(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }catch(e){
+    console.error('Could not save progress', e);
+  }
+}
+function getRow(id){
+  if(!state[id]) state[id] = [false,false,false,false];
+  return state[id];
+}
+
+// ---------------- Render ----------------
+function buildPanel(subjectKey){
+  const subj = SYLLABUS[subjectKey];
+  const panel = document.getElementById('panel-'+subjectKey);
+  panel.innerHTML = '';
+  subj.categories.forEach(cat => {
+    const catEl = document.createElement('div');
+    catEl.className = 'cat';
+    catEl.dataset.cat = cat.name;
+
+    const head = document.createElement('div');
+    head.className = 'cat-head';
+    const colsHtml = COL_LABELS.map((l,i) =>
+      `<button data-action="toggle-col" data-subject="${subjectKey}" data-cat="${cat.name}" data-col="${i}">${l}</button>`
+    ).join('');
+    head.innerHTML = `<div class="cat-name">${cat.name}</div><div class="cat-cols">${colsHtml}</div>`;
+    catEl.appendChild(head);
+
+    cat.chapters.forEach(([id,name]) => {
+      const row = document.createElement('div');
+      row.className = 'row';
+      row.dataset.id = id;
+      row.dataset.name = name.toLowerCase();
+      const chksHtml = COL_LABELS.map((l,i) =>
+        `<button class="chk" data-id="${id}" data-col="${i}">${l}</button>`
+      ).join('');
+      row.innerHTML = `<div class="chname">${name}</div><div class="chks">${chksHtml}</div>`;
+      catEl.appendChild(row);
+    });
+    panel.appendChild(catEl);
+  });
+}
+
+function refreshChecks(subjectKey){
+  const panel = document.getElementById('panel-'+subjectKey);
+  panel.querySelectorAll('.row').forEach(row => {
+    const id = row.dataset.id;
+    const vals = getRow(id);
+    const allDone = vals.every(Boolean);
+    row.querySelector('.chname').classList.toggle('done', allDone);
+    row.querySelectorAll('.chk').forEach(btn => {
+      const col = +btn.dataset.col;
+      btn.classList.toggle('on', !!vals[col]);
+    });
+  });
+}
+
+function subjectCounts(subjectKey){
+  const subj = SYLLABUS[subjectKey];
+  let done = 0, total = 0;
+  subj.categories.forEach(cat => cat.chapters.forEach(([id]) => {
+    const vals = getRow(id);
+    total += 4;
+    done += vals.filter(Boolean).length;
+  }));
+  return {done, total};
+}
+
+function refreshDashboard(){
+  const p = subjectCounts('physics');
+  const c = subjectCounts('chemistry');
+  const m = subjectCounts('math');
+  const totalDone = p.done + c.done + m.done;
+  const totalAll = p.total + c.total + m.total;
+  const overallPct = totalAll ? Math.round(100*totalDone/totalAll) : 0;
+
+  document.getElementById('overallPct').textContent = overallPct + '%';
+  document.getElementById('gPhy').style.width = (totalAll? 100*p.done/totalAll:0) + '%';
+  document.getElementById('gChm').style.width = (totalAll? 100*c.done/totalAll:0) + '%';
+  document.getElementById('gMat').style.width = (totalAll? 100*m.done/totalAll:0) + '%';
+
+  document.getElementById('lblPhy').textContent = `${p.done}/${p.total}`;
+  document.getElementById('lblChm').textContent = `${c.done}/${c.total}`;
+  document.getElementById('lblMat').textContent = `${m.done}/${m.total}`;
+
+  document.getElementById('tabPctPhy').textContent = (p.total? Math.round(100*p.done/p.total):0)+'%';
+  document.getElementById('tabPctChm').textContent = (c.total? Math.round(100*c.done/c.total):0)+'%';
+  document.getElementById('tabPctMat').textContent = (m.total? Math.round(100*m.done/m.total):0)+'%';
+}
+
+function refreshAll(){
+  ['physics','chemistry','math'].forEach(refreshChecks);
+  refreshDashboard();
+}
+
+// ---------------- Events ----------------
+document.querySelectorAll('.panel').forEach(panel => {
+  panel.addEventListener('click', async (e) => {
+    const target = e.target;
+    if(target.matches('.chk')){
+      const id = target.dataset.id;
+      const col = +target.dataset.col;
+      const vals = getRow(id);
+      vals[col] = !vals[col];
+      refreshAll();
+      await saveState();
+    } else if(target.matches('[data-action="toggle-col"]')){
+      const subjectKey = target.dataset.subject;
+      const catName = target.dataset.cat;
+      const col = +target.dataset.col;
+      const cat = SYLLABUS[subjectKey].categories.find(c => c.name === catName);
+      const allOn = cat.chapters.every(([id]) => getRow(id)[col]);
+      cat.chapters.forEach(([id]) => { getRow(id)[col] = !allOn; });
+      refreshAll();
+      await saveState();
+    }
+  });
+});
+
+document.getElementById('tabs').addEventListener('click', (e) => {
+  const tab = e.target.closest('.tab');
+  if(!tab) return;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  tab.classList.add('active');
+  const s = tab.dataset.s;
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-'+s).classList.add('active');
+  document.getElementById('search').value = '';
+  applySearch('');
+});
+
+document.getElementById('search').addEventListener('input', (e) => applySearch(e.target.value.trim().toLowerCase()));
+
+function applySearch(q){
+  document.querySelectorAll('.panel.active .row').forEach(row => {
+    row.style.display = (!q || row.dataset.name.includes(q)) ? '' : 'none';
+  });
+  document.querySelectorAll('.panel.active .cat').forEach(cat => {
+    const anyVisible = Array.from(cat.querySelectorAll('.row')).some(r => r.style.display !== 'none');
+    cat.style.display = anyVisible ? '' : 'none';
+  });
+}
+
+document.getElementById('resetBtn').addEventListener('click', async () => {
+  if(confirm('Reset all progress? This clears every checked box on this device and cannot be undone.')){
+    state = {};
+    refreshAll();
+    await saveState();
+  }
+});
+
+// ---------------- Init ----------------
+(async function init(){
+  buildPanel('physics');
+  buildPanel('chemistry');
+  buildPanel('math');
+  await loadState();
+  document.getElementById('loading').style.display = 'none';
+  refreshAll();
+})();
+</script>
+</body>
+</html>
